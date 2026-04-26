@@ -3,13 +3,11 @@ import sys
 import math
 import chess
 
-
 # Constants for board colors and square size
 LIGHT_BOARD = (238,238,210)
 DARK_BOARD = (118,150,86)
 PARKING_BOARD = (1, 50, 32)
 SQUARE_SIZE = 100
-
 
 # Constants for board
 RANK = "abcdefgh"
@@ -76,11 +74,10 @@ class VisualGUI():
         pygame.init()
         # Create window
         self.screen = pygame.display.set_mode((self.width, self.height))
-        pygame.display.set_caption("White's Turn" if self.turn else "Black's" + "'s Turn")
+        pygame.display.set_caption("White's Turn" if self.turn else "Black's Turn")
 
     def createVisualBoard(self):
         # Get list of pieces
-
         # Create black pieces
         self.board[0][0] = Piece("black_rook", 0, 0)
         self.board[0][1] = Piece("black_knight", 0, 1)
@@ -129,6 +126,20 @@ class VisualGUI():
         self.selected_piece.alternatePosition = (-1, -1)
         self.selected_piece = None
 
+    def execute_text_move(self, uci_move):
+        """NEW: Programmatically moves a piece based on a UCI string (e.g., 'e2e4')"""
+        start_col = ord(uci_move[0]) - ord('a')
+        start_row = 8 - int(uci_move[1])
+        end_col = ord(uci_move[2]) - ord('a')
+        end_row = 8 - int(uci_move[3])
+
+        # Select the piece programmatically
+        self.selected_piece = self.board[start_row][start_col]
+        if self.selected_piece != 0:
+            self.selected_piece.isSelected = True
+            # Use existing finishMove logic to snap it into place
+            self.finishMove(end_row, end_col)
+
     def main(self, robots_active) -> str:
         # Update text
         pygame.display.set_caption("White's Turn" if self.turn else "Black's Turn")
@@ -154,19 +165,11 @@ class VisualGUI():
                         return "robots"
                     if new_row < 0 or new_row > 7 or new_col < 0 or new_col > 7:
                         return "invalid move"
-                    # Get move
-                    print("Moving piece from (" + str(self.selected_piece.row) + ", " + str(self.selected_piece.column) + ") to (" + str(new_row) + ", " + str(new_col) + ")")
-                    # Both positions
+                    
                     move = RANK[self.selected_piece.column] + str(8 - self.selected_piece.row) + RANK[new_col] + str(8 - new_row)
-
-                    # just final position
-                    # move = RANK[new_col] + str(8 - new_row)
-
-                    # Add board postion to move
                     move = move + "|" + str(new_row) + "|" + str(new_col)
                     return move
                     
-
         # Move selected piece with mouse if dragging
         if self.selected_piece and pygame.mouse.get_pressed()[0]:
             self.selected_piece.alternatePosition = pygame.mouse.get_pos()
